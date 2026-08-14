@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branch &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/tree.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <div class="container" style="padding-top:32px;">
+    <nav aria-label="Breadcrumb" class="muted mono" style="font-size:0.8rem; margin-bottom:16px;"><a href="/branches">Branches</a> / <span id="b-name"></span></nav>
+    <h1 id="b-title">&nbsp;</h1>
+    <p class="muted" id="b-count"></p>
+    <div id="hier-tree" class="hier-tree" style="margin-top:20px;"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script>
+window.ACTIVE_NAV = '/branches';
+
+function renderNode(node) {
+  const hasChildren = node.children && node.children.length > 0;
+  return `<li>
+    <div class="hier-node ${!node.verified ? 'flagged' : ''}" data-id="${node.id}" tabindex="0" role="button">
+      ${hasChildren ? `<button class="hier-toggle" data-toggle="b-${node.id}">−</button>` : '<span style="width:18px;display:inline-block;"></span>'}
+      <span><span class="hier-name">${escapeHtml(node.fullName)}</span><div class="hier-meta">${node.generation ? 'Gen ' + node.generation : ''}</div></span>
+    </div>
+    ${hasChildren ? `<ul class="hier-children" data-parent="b-${node.id}">${node.children.map(renderNode).join('')}</ul>` : ''}
+  </li>`;
+}
+
+async function load() {
+  const name = qs('name');
+  document.getElementById('b-name').textContent = name;
+  document.getElementById('b-title').textContent = name;
+  try {
+    const data = await Api.get('/branches/' + encodeURIComponent(name));
+    document.getElementById('b-count').textContent = `${data.total} recorded member${data.total === 1 ? '' : 's'} in this branch.`;
+    document.getElementById('hier-tree').innerHTML = `<ul>${data.tree.map(renderNode).join('')}</ul>`;
+    document.getElementById('hier-tree').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toggle]');
+      if (btn) {
+        const ul = document.querySelector(`ul[data-parent="${btn.dataset.toggle}"]`);
+        const collapsed = ul.classList.toggle('collapsed');
+        btn.textContent = collapsed ? '+' : '−';
+        return;
+      }
+      const node = e.target.closest('.hier-node');
+      if (node) location.href = '/person?id=' + node.dataset.id;
+    });
+  } catch (e) {
+    document.getElementById('hier-tree').innerHTML = `<p class="error-text">Could not load this branch.</p>`;
+  }
+}
+load();
+</script>
+</body>
+</html>

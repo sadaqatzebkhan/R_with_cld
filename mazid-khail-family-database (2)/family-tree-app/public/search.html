@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section style="padding-bottom:0;">
+    <div class="container">
+      <div class="eyebrow">Find someone</div>
+      <h1>Search the family record</h1>
+      <p class="lead">Search by name, father's name, branch, or generation.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="search-box" style="max-width:520px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="s-input" type="text" placeholder="e.g. Sadaqat, Gujar Khan, Gen 4&hellip;" autocomplete="off" autofocus>
+      </div>
+      <div id="s-results" class="grid-3 mt-24"></div>
+      <div id="s-empty" class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Start typing a name to search the whole family record.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script>
+window.ACTIVE_NAV = '/search';
+let ALL = [];
+const NAME_BY_ID = new Map();
+
+function results(q) {
+  const needle = q.toLowerCase();
+  return ALL.filter((p) => {
+    const father = p.fatherId ? (NAME_BY_ID.get(p.fatherId) || '').toLowerCase() : '';
+    return p.fullName.toLowerCase().includes(needle)
+      || father.includes(needle)
+      || (p.branch || '').toLowerCase().includes(needle)
+      || (p.generation && ('gen ' + p.generation).includes(needle));
+  }).slice(0, 30);
+}
+
+function render(list, q) {
+  document.getElementById('s-empty').hidden = !!q;
+  document.getElementById('s-empty').innerHTML = q
+    ? `No one matches “${escapeHtml(q)}” yet.`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Start typing a name to search the whole family record.`;
+  if (q && list.length === 0) document.getElementById('s-empty').hidden = false;
+  document.getElementById('s-results').innerHTML = list.map((p) => `
+    <div class="card">
+      <h3 style="margin-bottom:4px;">${escapeHtml(p.fullName)}</h3>
+      <div class="muted mono" style="font-size:0.8rem; margin-bottom:14px;">${p.branch ? escapeHtml(p.branch) : 'Unverified Records'}${p.generation ? ' · Gen ' + p.generation : ''}</div>
+      <div class="flex gap-8">
+        <a class="btn btn-sm btn-primary" href="/person?id=${p.id}">Open profile</a>
+        <a class="btn btn-sm" href="/tree?focus=${p.id}">Locate in tree</a>
+      </div>
+    </div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const data = await Api.get('/people');
+  ALL = data.people;
+  ALL.forEach((p) => NAME_BY_ID.set(p.id, p.fullName));
+  const input = document.getElementById('s-input');
+  const initial = qs('q');
+  if (initial) { input.value = initial; render(results(initial), initial); }
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    render(q ? results(q) : [], q);
+  });
+});
+</script>
+</body>
+</html>

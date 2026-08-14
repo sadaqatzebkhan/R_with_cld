@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <div class="container" style="padding-top:32px;">
+    <nav aria-label="Breadcrumb" class="muted mono" style="font-size:0.8rem; margin-bottom:24px;">
+      <a href="/people">People</a> <span id="breadcrumb-branch"></span>
+    </nav>
+    <div id="profile-content">
+      <p class="muted">Loading profile&hellip;</p>
+    </div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/person.js"></script>
+<script>window.ACTIVE_NAV = '/people';</script>
+</body>
+</html>

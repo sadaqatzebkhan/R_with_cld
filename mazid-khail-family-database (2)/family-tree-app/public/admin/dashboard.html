@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div id="app-header"></div>
+<main>
+  <div class="container" style="padding-top:32px;">
+    <div class="flex" style="justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <div class="eyebrow">Signed in as <span id="admin-username">admin</span></div>
+        <h1>Admin Dashboard</h1>
+      </div>
+      <button class="btn" id="logout-btn">Sign out</button>
+    </div>
+
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab active" data-tab="overview">Overview</button>
+      <button class="admin-tab" data-tab="people">People</button>
+      <button class="admin-tab" data-tab="branches">Branches</button>
+      <button class="admin-tab" data-tab="import">Import</button>
+      <button class="admin-tab" data-tab="export">Export</button>
+      <button class="admin-tab" data-tab="audit">Audit Log</button>
+    </div>
+
+    <div id="tab-overview" class="admin-panel">
+      <div class="stat-grid" id="admin-stats"></div>
+    </div>
+
+    <div id="tab-people" class="admin-panel" hidden>
+      <div class="flex gap-12" style="justify-content:space-between; flex-wrap:wrap; margin-bottom:16px;">
+        <div class="search-box" style="max-width:320px; flex:1;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="admin-search" type="text" placeholder="Search records&hellip;">
+        </div>
+        <button class="btn btn-primary" id="add-person-btn">+ Add person</button>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Father</th><th>Branch</th><th>Gen</th><th>Status</th><th></th></tr></thead>
+        <tbody id="admin-people-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="tab-branches" class="admin-panel" hidden>
+      <p class="muted">Branches are derived from each person's Branch / Sub-branch fields. Rename a branch below to relabel every person currently in it.</p>
+      <table>
+        <thead><tr><th>Branch</th><th>Members</th><th>Rename to</th><th></th></tr></thead>
+        <tbody id="admin-branches-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="tab-import" class="admin-panel" hidden>
+      <p class="muted">Paste JSON (an array or <code>{"people":[...]}</code>) or CSV, matching the export format. Nothing is written until you confirm the preview.</p>
+      <div class="field-row">
+        <div class="field"><label>Format</label>
+          <select id="import-format"><option value="json">JSON</option><option value="csv">CSV</option></select>
+        </div>
+        <div class="field"><label>Or choose a file</label>
+          <input id="import-file" type="file" accept=".json,.csv">
+        </div>
+      </div>
+      <div class="field"><label>Data</label><textarea id="import-text" rows="8" placeholder="Paste JSON or CSV here…"></textarea></div>
+      <button class="btn" id="preview-import-btn">Preview import</button>
+      <div id="import-preview" class="mt-24"></div>
+    </div>
+
+    <div id="tab-export" class="admin-panel" hidden>
+      <p class="muted">Download the current family database.</p>
+      <div class="flex gap-12">
+        <a class="btn btn-primary" href="/api/admin/export?format=json" id="export-json">Export as JSON</a>
+        <a class="btn" href="/api/admin/export?format=csv" id="export-csv">Export as CSV</a>
+      </div>
+    </div>
+
+    <div id="tab-audit" class="admin-panel" hidden>
+      <table>
+        <thead><tr><th>When</th><th>Action</th><th>By</th><th>Target</th><th>Detail</th></tr></thead>
+        <tbody id="admin-audit-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div id="person-modal-root"></div>
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/admin-dashboard.js"></script>
+<script>window.ACTIVE_NAV = '/admin';</script>
+</body>
+</html>

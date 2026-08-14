@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>People &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section style="padding-bottom:0;">
+    <div class="container">
+      <div class="eyebrow">Every recorded member</div>
+      <h1>People</h1>
+      <p class="lead">Browse the full family record. Use search and filters to narrow it down, or open the tree for a visual view.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="flex gap-12" style="flex-wrap:wrap; margin-bottom:20px;">
+        <div class="search-box" style="flex:2; min-width:220px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="p-search" type="text" placeholder="Search by name&hellip;" autocomplete="off">
+        </div>
+        <select id="p-branch" style="flex:1; min-width:160px;"><option value="">All branches</option></select>
+        <select id="p-generation" style="flex:1; min-width:140px;"><option value="">All generations</option></select>
+      </div>
+
+      <div id="people-count" class="muted mono" style="font-size:0.82rem; margin-bottom:10px;"></div>
+      <div id="people-table-wrap"><table>
+        <thead><tr><th>Name</th><th>Father</th><th>Branch</th><th>Generation</th><th>Status</th><th></th></tr></thead>
+        <tbody id="people-tbody"></tbody>
+      </table></div>
+      <div id="people-empty" class="empty-state" hidden>No one matches these filters yet.</div>
+
+      <div class="flex gap-8 mt-24" id="pagination"></div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/people.js"></script>
+<script>window.ACTIVE_NAV = '/people';</script>
+</body>
+</html>

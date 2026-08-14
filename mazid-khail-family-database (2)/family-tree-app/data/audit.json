@@ -1,0 +1,11 @@
+[
+  {
+    "id": "a001",
+    "action": "Data imported",
+    "actor": "system",
+    "target": null,
+    "before": null,
+    "after": "84 people seeded from source PDF",
+    "timestamp": "2026-08-10T00:00:00.000Z"
+  }
+]

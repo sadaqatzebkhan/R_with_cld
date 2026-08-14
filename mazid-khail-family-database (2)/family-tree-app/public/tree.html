@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Tree &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/tree.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section style="padding-bottom: 0;">
+    <div class="container">
+      <div class="eyebrow">The full record</div>
+      <h1>Family Tree</h1>
+      <p class="lead">Switch between a traditional generational layout and an interactive zoomable map of the whole family.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="tree-toolbar">
+      <div class="tree-style-switch" role="tablist" aria-label="Tree style">
+        <button class="tree-style-btn active" data-style="hierarchical" role="tab" aria-selected="true">Traditional</button>
+        <button class="tree-style-btn" data-style="interactive" role="tab" aria-selected="false">Interactive</button>
+      </div>
+      <div class="search-box" style="flex:1; min-width:180px; max-width:320px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="tree-search" type="text" placeholder="Find a person&hellip;" autocomplete="off">
+      </div>
+      <div class="tree-controls" id="interactive-controls" style="display:none;">
+        <button class="btn btn-sm" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="btn btn-sm" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="btn btn-sm" id="fit-screen">Fit to screen</button>
+        <button class="btn btn-sm" id="reset-view">Reset</button>
+        <button class="btn btn-sm" id="fullscreen-toggle">Fullscreen</button>
+      </div>
+      <div class="tree-controls" id="hierarchical-controls">
+        <button class="btn btn-sm" id="expand-all">Expand all</button>
+        <button class="btn btn-sm" id="collapse-all">Collapse all</button>
+      </div>
+    </div>
+
+    <div id="tree-search-results" class="search-results-panel" hidden></div>
+
+    <div id="hierarchical-view" class="tree-panel">
+      <div id="hier-tree" class="hier-tree" aria-label="Traditional family tree"></div>
+    </div>
+
+    <div id="interactive-view" class="tree-panel" hidden>
+      <div id="interactive-stage" class="interactive-stage">
+        <svg id="interactive-svg" width="100%" height="100%"></svg>
+        <div class="tree-legend">
+          <span><i class="dot dot-selected"></i> Selected</span>
+          <span><i class="dot dot-ancestor"></i> Ancestors</span>
+          <span><i class="dot dot-descendant"></i> Descendants</span>
+          <span><i class="dot dot-flag"></i> Needs verification</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tree-side-panel" class="side-panel" hidden>
+    <button class="modal-close" id="side-panel-close" aria-label="Close">&times;</button>
+    <div id="side-panel-content"></div>
+  </div>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/tree.js"></script>
+<script>window.ACTIVE_NAV = '/tree';</script>
+</body>
+</html>

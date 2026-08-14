@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazid Khail &mdash; Family Record</title>
+<meta name="description" content="A private family database and interactive family tree for the Mazid Khail lineage.">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow hero-eyebrow">Private family archive</div>
+      <h1>The record of the<br>Mazid&nbsp;Khail lineage.</h1>
+      <p class="lead">Three brothers &mdash; Door Muhammad Khan, Noor Muhammad Shah and Yar Muhammad Shah &mdash; and the generations that followed, preserved exactly as the family recorded them.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/tree">Explore Family Tree</a>
+        <a class="btn" href="/search">Search Family Members</a>
+        <a class="btn" href="/branches">Explore Branches</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">At a glance</div>
+          <h2>The family, in numbers</h2>
+        </div>
+      </div>
+      <div class="stat-grid" id="stat-grid">
+        <div class="card stat-card"><div class="stat-num">&hellip;</div><div class="stat-label">Loading</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><svg class="ridge-divider" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L90 14 L170 34 L260 6 L350 30 L450 12 L560 36 L660 10 L760 32 L860 16 L960 38 L1060 8 L1150 28 L1200 18" /></svg></div>
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Recently added</div>
+          <h2>Latest records</h2>
+        </div>
+        <a class="btn btn-sm" href="/people">View all people</a>
+      </div>
+      <div id="recent-list" class="grid-3"></div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script>
+window.ACTIVE_NAV = '/';
+
+async function load() {
+  try {
+    const stats = await Api.get('/stats');
+    document.getElementById('stat-grid').innerHTML = [
+      [stats.totalMembers, 'Family members'],
+      [stats.totalGenerations, 'Generations'],
+      [stats.totalBranches, 'Branches'],
+      [stats.knownLiving, 'Known living'],
+      [stats.knownDeceased, 'Known deceased'],
+      [stats.flaggedForVerification, 'Flagged for review'],
+    ].map(([num, label]) => `
+      <div class="card stat-card">
+        <div class="stat-num">${num}</div>
+        <div class="stat-label">${label}</div>
+      </div>`).join('');
+
+    document.getElementById('recent-list').innerHTML = stats.recentlyAdded.map((p) => `
+      <a class="card" href="/person?id=${p.id}" style="text-decoration:none;">
+        <h3 style="margin-bottom:6px;">${escapeHtml(p.fullName)}</h3>
+        <div class="muted mono" style="font-size:0.8rem;">${p.branch ? escapeHtml(p.branch) : 'Unverified Records'}${p.generation ? ' &middot; Gen ' + p.generation : ''}</div>
+      </a>`).join('');
+  } catch (e) {
+    toast('Could not load family statistics: ' + e.message, true);
+  }
+}
+load();
+</script>
+</body>
+</html>

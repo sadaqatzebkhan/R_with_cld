@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branches &mdash; Mazid Khail</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section style="padding-bottom:0;">
+    <div class="container">
+      <div class="eyebrow">Sub-branches &amp; lines</div>
+      <h1>Family Branches</h1>
+      <p class="lead">Each branch descends from a recorded ancestor. Open one to see its own tree.</p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div id="branch-grid" class="grid-3"></div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+<script src="/js/chrome.js"></script>
+<script src="/js/api.js"></script>
+<script>
+window.ACTIVE_NAV = '/branches';
+async function load() {
+  const { branches } = await Api.get('/branches');
+  document.getElementById('branch-grid').innerHTML = branches
+    .sort((a, b) => b.count - a.count)
+    .map((b) => `
+      <a class="card" href="/branch?name=${encodeURIComponent(b.name)}" style="text-decoration:none;">
+        <h3>${escapeHtml(b.name)}</h3>
+        <div class="muted mono" style="font-size:0.8rem;">${b.count} recorded member${b.count === 1 ? '' : 's'}</div>
+        ${b.subBranches.length ? `<div class="mt-16 flex gap-8" style="flex-wrap:wrap;">${b.subBranches.slice(0, 6).map((s) => `<span class="badge">${escapeHtml(s)}</span>`).join('')}</div>` : ''}
+      </a>`).join('');
+}
+load();
+</script>
+</body>
+</html>

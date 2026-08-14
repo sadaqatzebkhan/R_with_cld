@@ -1,0 +1,6 @@
+{
+  "adminUsername": "admin",
+  "salt": "c5e2f5ec66855634ecee966d67ff4a51",
+  "passwordHash": "f52bdfecc47d75261f8a0787e839d4e4cdbd8c69fa2a66cc40fc9f4b5a33acbf",
+  "sessionSecret": "6be30eb15d60e5699b4e5f654eccbf86ca10fa771a147cb868853c9069c7636c"
+}

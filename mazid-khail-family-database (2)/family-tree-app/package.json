@@ -1,0 +1,14 @@
+{
+  "name": "mazid-khail-family-database",
+  "version": "1.0.0",
+  "description": "Private family database and interactive family tree for the Mazid Khail lineage.",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "python3 scripts/build_seed.py",
+    "test": "node tests/test.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get the App &mdash; Mazid Khail</title>
+<meta name="theme-color" content="#1b1a17">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/favicon-32.png">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-header"></div>
+
+<main id="main">
+  <section style="padding-bottom:0;">
+    <div class="container">
+      <div class="eyebrow">Carry the family record with you</div>
+      <h1>Get the App</h1>
+      <p class="lead">Scan the code with a phone camera, or install it right here on this device. It opens like an app icon on the home screen &mdash; but it's always the same live site, so anything an admin changes on the web shows up here automatically.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="grid-2" style="align-items:start; gap:32px;">
+
+        <div class="card text-center">
+          <h3>Scan to open on your phone</h3>
+          <p class="muted" style="font-size:0.88rem;">Point your phone's camera at this code.</p>
+          <div style="background:#fff; padding:16px; border-radius:12px; display:inline-block; margin:12px 0;">
+            <canvas id="qr-canvas"></canvas>
+          </div>
+          <p class="mono muted" id="qr-url" style="font-size:0.78rem; word-break:break-all;"></p>
+        </div>
+
+        <div class="card">
+          <h3>Install on this device</h3>
+          <p class="muted" style="font-size:0.88rem;" id="install-help">Tap the button below to add the family record to your home screen.</p>
+
+          <button class="btn btn-primary mt-16" id="install-btn" style="width:100%; justify-content:center;" hidden>Add to Home Screen</button>
+
+          <div id="ios-instructions" class="mt-16" hidden>
+            <ol style="padding-left:20px; color:rgba(239,230,211,0.82); font-size:0.9rem; line-height:1.8;">
+              <li>Open this page in <strong>Safari</strong> (required on iPhone/iPad).</li>
+              <li>Tap the <strong>Share</strong> icon (square with an arrow) in the toolbar.</li>
+              <li>Scroll down and tap <strong>&ldquo;Add to Home Screen.&rdquo;</strong></li>
+              <li>Tap <strong>Add</strong> &mdash; the icon appears on your home screen.</li>
+            </ol>
+          </div>
+
+          <div id="already-installed" class="mt-16" hidden>
+            <p class="badge badge-alive">Already installed / running as an app</p>
+          </div>
+
+          <div id="unsupported-instructions" class="mt-16" hidden>
+            <p class="muted" style="font-size:0.85rem;">Your browser doesn't show an install button automatically. Look for <strong>&ldquo;Add to Home Screen&rdquo;</strong> or <strong>&ldquo;Install App&rdquo;</strong> in your browser's menu (usually the &#8942; or &#8942;&#65039; icon).</p>
+          </div>
+
+          <div class="mt-24" style="border-top:1px solid var(--line); padding-top:16px;">
+            <p class="muted" style="font-size:0.82rem; margin:0;">No app store, no separate download, no updates to install &mdash; it's the same website, just with a home-screen icon and a full-screen window.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="app-footer"></div>
+
+<script src="/js/chrome.js"></script>
+<script>
+window.ACTIVE_NAV = '/install';
+
+// --- QR code -----------------------------------------------------------
+const targetUrl = window.location.origin + '/';
+document.getElementById('qr-url').textContent = targetUrl;
+if (window.QRCode) {
+  QRCode.toCanvas(document.getElementById('qr-canvas'), targetUrl, {
+    width: 220, margin: 1,
+    color: { dark: '#1b1a17', light: '#ffffff' },
+  }, (err) => { if (err) console.error(err); });
+}
+
+// --- install button (Android / Chrome / Edge) ---------------------------
+let deferredPrompt = null;
+const installBtn = document.getElementById('install-btn');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.hidden = false;
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const choice = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.hidden = true;
+  if (choice.outcome === 'accepted') toast('Installed! Look for the icon on your home screen.');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.hidden = true;
+  toast('Installed! Look for the icon on your home screen.');
+});
+
+if (isStandalone) {
+  document.getElementById('already-installed').hidden = false;
+  document.getElementById('install-help').textContent = "You're already using the installed app.";
+} else if (isIOS) {
+  document.getElementById('ios-instructions').hidden = false;
+} else {
+  // Give the browser a moment to fire beforeinstallprompt; otherwise show generic help.
+  setTimeout(() => {
+    if (!deferredPrompt) document.getElementById('unsupported-instructions').hidden = false;
+  }, 1200);
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+}
+</script>
+</body>
+</html>
